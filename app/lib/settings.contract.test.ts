@@ -14,6 +14,13 @@ const byName = new Map(entries.map((entry) => [entry.name, entry]));
 /** A minimal environment with no problems. */
 const validEnv: Env = { CREDENTIAL_STORE: 'memory', EXCHANGES: 'off' };
 
+/** What Lambda and the deployment's template set on the function. */
+const lambdaEnv: Env = {
+  AWS_LAMBDA_FUNCTION_NAME: 'verifier-plus',
+  BUILD_REPO: 'verifier-plus',
+  BUILD_SHA: '0123456789abcdef0123456789abcdef01234567',
+};
+
 /** Environments that between them take every branch of readSettings. */
 const scenarios: Env[] = [
   validEnv,
@@ -21,6 +28,7 @@ const scenarios: Env[] = [
   { CREDENTIAL_STORE: 'mongodb', DB_HOST: 'cluster.example.net', DB_USER: 'u', DB_PASS: 'p', EXCHANGES: 'off' },
   { CREDENTIAL_STORE: 'dynamodb', CREDENTIAL_TABLE: 't', AWS_REGION: 'us-east-1', EXCHANGES: 'off' },
   { CREDENTIAL_STORE: 'memory', EXCHANGES: 'on', AWS_LAMBDA_FUNCTION_NAME: 'verifier-plus' },
+  { ...validEnv, ...lambdaEnv },
 ];
 
 /** The names readSettings looks up for env. */
@@ -89,6 +97,29 @@ describe('settings.contract.json', () => {
 
   it('is ready with only the always-required settings', async () => {
     const res = await runInContext(await createAppContext(validEnv), () => GET());
+    expect(res.status).toBe(200);
+  });
+
+  const requiredOnLambda = entries.filter((entry) => entry.required === 'when on Lambda').map((entry) => entry.name);
+
+  it('has settings required only on Lambda, which the template sets', () => {
+    expect(requiredOnLambda).toEqual(['BUILD_REPO', 'BUILD_SHA']);
+    for (const name of requiredOnLambda) expect(byName.get(name)?.lambda, name).toBe('template');
+  });
+
+  it.each(requiredOnLambda)('makes /health/ready answer 503 on Lambda naming %s when it is left out', async (name) => {
+    const env = { ...validEnv, ...lambdaEnv };
+    delete env[name];
+
+    const res = await runInContext(await createAppContext(env), () => GET());
+
+    expect(res.status).toBe(503);
+    const { problems } = await res.json();
+    expect(problems).toEqual(expect.arrayContaining([expect.stringContaining(name)]));
+  });
+
+  it('is ready on Lambda with the always-required and Lambda-required settings', async () => {
+    const res = await runInContext(await createAppContext({ ...validEnv, ...lambdaEnv }), () => GET());
     expect(res.status).toBe(200);
   });
 });

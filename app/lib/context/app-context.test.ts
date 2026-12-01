@@ -26,6 +26,8 @@ describe('createAppContext', () => {
       CREDENTIAL_STORE: 'memory',
       EXCHANGES: 'on',
       AWS_LAMBDA_FUNCTION_NAME: 'verifier-plus',
+      BUILD_REPO: 'verifier-plus',
+      BUILD_SHA: '0123456789abcdef0123456789abcdef01234567',
     });
     expect(ctx.exchanges).toBeNull();
     expect(ctx.settings.problems).toEqual([expect.stringMatching(/^EXCHANGES=on is not supported on Lambda/)]);

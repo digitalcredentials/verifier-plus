@@ -12,6 +12,7 @@ describe('readSettings', () => {
         dynamodb: null,
         exchanges: false,
         exchangeServerUrl: null,
+        build: { repo: null, sha: null },
       },
       problems: [],
     });
@@ -116,6 +117,9 @@ describe('mongoHostForLogs', () => {
   });
 });
 
+/** What Lambda and the deployment's template set on every function. */
+const onLambda = { AWS_LAMBDA_FUNCTION_NAME: 'verifier-plus', BUILD_REPO: 'verifier-plus', BUILD_SHA: 'a'.repeat(40) };
+
 describe('readSettings for exchanges', () => {
   const exchanges = (env: Record<string, string>) => readSettings({ CREDENTIAL_STORE: 'memory', ...env });
   const lambdaRefusal =
@@ -156,12 +160,44 @@ describe('readSettings for exchanges', () => {
   });
 
   it('refuses on when running on Lambda, and treats exchanges as off', () => {
-    const settings = exchanges({ EXCHANGES: 'on', AWS_LAMBDA_FUNCTION_NAME: 'verifier-plus' });
+    const settings = exchanges({ EXCHANGES: 'on', ...onLambda });
     expect(settings.values).toMatchObject({ exchanges: false, exchangeServerUrl: null });
     expect(settings.problems).toEqual([lambdaRefusal]);
   });
 
   it('allows off on Lambda', () => {
-    expect(exchanges({ EXCHANGES: 'off', AWS_LAMBDA_FUNCTION_NAME: 'verifier-plus' }).problems).toEqual([]);
+    expect(exchanges({ EXCHANGES: 'off', ...onLambda }).problems).toEqual([]);
+  });
+});
+
+describe('readSettings for the build', () => {
+  const base = { CREDENTIAL_STORE: 'memory', EXCHANGES: 'off' };
+  const sha = '0123456789abcdef0123456789abcdef01234567';
+
+  it('reads BUILD_REPO and BUILD_SHA', () => {
+    const settings = readSettings({ ...base, BUILD_REPO: 'verifier-plus', BUILD_SHA: sha });
+    expect(settings.values.build).toEqual({ repo: 'verifier-plus', sha });
+    expect(settings.problems).toEqual([]);
+  });
+
+  it('needs neither off Lambda', () => {
+    const settings = readSettings(base);
+    expect(settings.values.build).toEqual({ repo: null, sha: null });
+    expect(settings.problems).toEqual([]);
+  });
+
+  it('reports both when they are missing on Lambda', () => {
+    const settings = readSettings({ ...base, AWS_LAMBDA_FUNCTION_NAME: 'verifier-plus' });
+    expect(settings.values.build).toEqual({ repo: null, sha: null });
+    expect(settings.problems).toEqual([
+      'BUILD_REPO is not set; on Lambda the template sets it to the repository name',
+      'BUILD_SHA is not set; on Lambda the template sets it to the commit deployed',
+    ]);
+  });
+
+  it.each(['abc123', sha.toUpperCase(), `${sha}0`])('reports BUILD_SHA=%s, anywhere, without repeating it', (value) => {
+    const settings = readSettings({ ...base, BUILD_SHA: value });
+    expect(settings.values.build.sha).toBeNull();
+    expect(settings.problems).toEqual(['BUILD_SHA must be a full 40-character commit SHA in lowercase hex']);
   });
 });

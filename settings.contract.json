@@ -122,6 +122,26 @@
       "lambda": "unused"
     },
     {
+      "name": "BUILD_REPO",
+      "required": "when on Lambda",
+      "values": "a repository name, such as verifier-plus",
+      "default": null,
+      "purpose": "The repository this build came from. /health/ready reports it, so a deploy can confirm what is running.",
+      "readBy": "app",
+      "docker": "unused",
+      "lambda": "template"
+    },
+    {
+      "name": "BUILD_SHA",
+      "required": "when on Lambda",
+      "values": "a full 40-character commit SHA in lowercase hex",
+      "default": null,
+      "purpose": "The commit this build came from. /health/ready reports it, so a deploy can confirm it is the build it deployed; on Lambda, /health/ready answers 503 without it.",
+      "readBy": "app",
+      "docker": "unused",
+      "lambda": "template"
+    },
+    {
       "name": "AWS_REGION",
       "required": "when CREDENTIAL_STORE=dynamodb",
       "values": "an AWS region",
