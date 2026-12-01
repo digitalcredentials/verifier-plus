@@ -7,8 +7,8 @@ import contract from '@/settings.contract.json';
 
 import { type Env, readSettings } from './settings';
 
-type Entry = (typeof contract.settings)[number];
-const entries: Entry[] = contract.settings;
+type Entry = (typeof contract.functions)['run.sh']['settings'][number];
+const entries: Entry[] = contract.functions['run.sh'].settings;
 const byName = new Map(entries.map((entry) => [entry.name, entry]));
 
 /** A minimal environment with no problems. */
@@ -49,6 +49,10 @@ function namesRead(env: Env): Set<string> {
 }
 
 describe('settings.contract.json', () => {
+  it('has one function, the run.sh handler the Lambda deployment uses', () => {
+    expect(Object.keys(contract.functions)).toEqual(['run.sh']);
+  });
+
   it('names each setting once, with every field', () => {
     expect(new Set(entries.map((entry) => entry.name)).size).toBe(entries.length);
     for (const entry of entries) {
@@ -58,7 +62,7 @@ describe('settings.contract.json', () => {
         values: expect.anything(),
         default: entry.default === null ? null : expect.any(String),
         purpose: expect.any(String),
-        readBy: expect.stringMatching(/^(app|next)$/),
+        readBy: expect.stringMatching(/^(app|next|adapter|lambda-runtime)$/),
         docker: expect.stringMatching(/^(you|image|unused)$/),
         lambda: expect.stringMatching(/^(template|runtime|run\.sh|unused)$/),
       });
@@ -100,11 +104,22 @@ describe('settings.contract.json', () => {
     expect(res.status).toBe(200);
   });
 
-  const requiredOnLambda = entries.filter((entry) => entry.required === 'when on Lambda').map((entry) => entry.name);
+  const requiredOnLambda = entries
+    .filter((entry) => entry.readBy === 'app' && entry.required === 'when on Lambda')
+    .map((entry) => entry.name);
 
-  it('has settings required only on Lambda, which the template sets', () => {
+  it('has app settings required only on Lambda, which the template sets', () => {
     expect(requiredOnLambda).toEqual(['BUILD_REPO', 'BUILD_SHA']);
     for (const name of requiredOnLambda) expect(byName.get(name)?.lambda, name).toBe('template');
+  });
+
+  it('lists what the Lambda Web Adapter needs from the template, and nothing for Docker', () => {
+    const notApp = entries.filter((entry) => entry.readBy === 'adapter' || entry.readBy === 'lambda-runtime');
+    expect(notApp.map((entry) => entry.name)).toEqual(['AWS_LAMBDA_EXEC_WRAPPER', 'AWS_LWA_ENABLE_COMPRESSION']);
+    for (const entry of notApp) {
+      expect(entry.lambda, entry.name).toBe('template');
+      expect(entry.docker, entry.name).toBe('unused');
+    }
   });
 
   it.each(requiredOnLambda)('makes /health/ready answer 503 on Lambda naming %s when it is left out', async (name) => {

@@ -146,7 +146,7 @@ VerifierPlus knows to go fetch the credential, verify it, and display it in the 
 
 ## Settings
 
-verifier-plus is configured by environment variables. [settings.contract.json](./settings.contract.json) lists every one the app reads, and a unit test keeps it in step with the code. The ones you set:
+verifier-plus is configured by environment variables. [settings.contract.json](./settings.contract.json) lists every one the app reads, and a unit test keeps it in step with the code. It lists them under `run.sh`, the handler the AWS Lambda deployment runs, with the two that deployment sets for the Lambda Web Adapter (`AWS_LAMBDA_EXEC_WRAPPER` and `AWS_LWA_ENABLE_COMPRESSION`); the Docker image reads the same list. The ones you set:
 
 | Setting | Required | Purpose |
 |---|---|---|
