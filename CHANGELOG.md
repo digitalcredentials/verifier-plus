@@ -1,5 +1,9 @@
 # verifier-plus Changelog
 
+## 3.1.1
+### Changed
+- `settings.contract.json` lists the settings under `functions["run.sh"].settings`, keyed by the Lambda handler, instead of a top-level `settings` list: the shape the deployment's pull request check reads. It also lists `AWS_LAMBDA_EXEC_WRAPPER` and `AWS_LWA_ENABLE_COMPRESSION`, which the Lambda deployment sets for the Lambda Web Adapter. No setting the app reads changed.
+
 ## 3.1.0
 ### Changed
 - `/health/ready` reports `status` as `ready` or `not-ready` instead of `UP` or `DOWN`, and adds `build`, the repository and commit of the running build. Its status codes are unchanged: 200 when ready, 503 when not. Anything that reads `status` from the body must be updated; `problems` and `components` are unchanged.
