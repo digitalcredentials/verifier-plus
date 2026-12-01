@@ -159,13 +159,14 @@ verifier-plus is configured by environment variables. [settings.contract.json](.
 | `DB_NAME`, `DB_COLLECTION` | no | Default `verifier-plus` and `credentials`. |
 | `CREDENTIAL_TABLE` | for `dynamodb` | The DynamoDB table. |
 | `AWS_REGION` | for `dynamodb` | The table's region. AWS Lambda sets it. |
+| `BUILD_REPO`, `BUILD_SHA` | on AWS Lambda | The repository and full commit SHA of the build, which `/health/ready` reports so a deployment can confirm what is running. The deployment's template sets them. Optional elsewhere. |
 | `DYNAMODB_ENDPOINT` | no | Only for [DynamoDB Local](https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/DynamoDBLocal.html), such as `http://localhost:8000`. |
 
-A missing or invalid setting does not stop the server. Routes that need it answer 503 naming it, and `GET /health/ready` answers 503 with a list of every problem, so check it after a deployment:
+A missing or invalid setting does not stop the server. Routes that need it answer 503 naming it, and `GET /health/ready` answers 503 with a list of every problem, so check it after a deployment. Its `status` is `ready` (200) or `not-ready` (503), and `build` names the build that is running:
 
 ```
 $ curl http://localhost:3000/health/ready
-{"status":"UP","problems":[],"components":{"credentialStore":{"status":"UP","durationMs":2}}}
+{"status":"ready","build":{"repo":null,"sha":null},"problems":[],"components":{"credentialStore":{"status":"UP","durationMs":2}}}
 ```
 
 ### Upgrading from 2.x
@@ -255,13 +256,13 @@ $ docker run -p 3000:3000 -e CREDENTIAL_STORE=mongodb -e DB_URI=mongodb://your-m
 
  `npm run build:lambda` builds the app for AWS Lambda into `dist/lambda/`: the Next.js standalone server, its static files, and `run.sh`, which the [Lambda Web Adapter](https://github.com/awslabs/aws-lambda-web-adapter) starts. Build on Linux x86_64 for a deployable artifact, because the build includes native modules for the platform it ran on.
 
- On Lambda, use `CREDENTIAL_STORE=dynamodb` with `CREDENTIAL_TABLE`, and `EXCHANGES=off`. The table's key is the string attribute `id`, and its TTL attribute is `expiresAt`. The Digital Credentials Consortium's deployment lives in its platform repository, not here.
+ On Lambda, use `CREDENTIAL_STORE=dynamodb` with `CREDENTIAL_TABLE`, `EXCHANGES=off`, and `BUILD_REPO` and `BUILD_SHA` naming the build; without `BUILD_SHA`, `/health/ready` answers 503. The table's key is the string attribute `id`, and its TTL attribute is `expiresAt`. The Digital Credentials Consortium's deployment lives in its platform repository, not here.
 
  To try the build locally:
 
 ```
 $ npm run build:lambda
-$ CREDENTIAL_STORE=memory EXCHANGES=off PORT=3000 dist/lambda/run.sh
+$ CREDENTIAL_STORE=memory EXCHANGES=off BUILD_REPO=verifier-plus BUILD_SHA=$(git rev-parse HEAD) PORT=3000 dist/lambda/run.sh
 ```
 
 ## Testing

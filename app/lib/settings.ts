@@ -32,6 +32,13 @@ export type DynamoSettings = {
   endpoint: string | undefined;
 };
 
+export type BuildSettings = {
+  /** BUILD_REPO: the repository this build came from. Null when unset. */
+  repo: string | null;
+  /** BUILD_SHA: the full commit SHA of this build. Null when unset or invalid. */
+  sha: string | null;
+};
+
 export type SettingValues = {
   /** Which credential store to use. No default: null when unset or invalid. */
   credentialStore: CredentialStoreName | null;
@@ -50,6 +57,8 @@ export type SettingValues = {
   // TEMPORARY(transaction-service): remove with the in-app exchange
   /** EXCHANGE_SERVER_URL, without a trailing slash. Read only when exchanges are on; null when unset. */
   exchangeServerUrl: string | null;
+  /** Which build is running, for /health/ready. Required on Lambda only. */
+  build: BuildSettings;
 };
 
 export type Settings = {
@@ -70,6 +79,7 @@ export function readSettings(env: Env): Settings {
       dynamodb: credentialStore === 'dynamodb' ? readDynamoSettings(env, problems) : null,
       exchanges,
       exchangeServerUrl: exchanges ? readExchangeServerUrl(env, problems) : null,
+      build: readBuild(env, problems),
     },
     problems,
   };
@@ -152,6 +162,23 @@ function readDynamoSettings(env: Env, problems: string[]): DynamoSettings | null
   if (!region) problems.push('CREDENTIAL_STORE is dynamodb, so set AWS_REGION');
   if (!table || !region) return null;
   return { table, region, endpoint };
+}
+
+/**
+ * BUILD_REPO and BUILD_SHA say which build is running. The deployment's
+ * template sets them on Lambda, where each is required; elsewhere they are
+ * optional.
+ */
+function readBuild(env: Env, problems: string[]): BuildSettings {
+  const repo = env.BUILD_REPO?.trim() || null;
+  const value = env.BUILD_SHA?.trim() || null;
+  const sha = value && /^[0-9a-f]{40}$/.test(value) ? value : null;
+  if (value && !sha) problems.push('BUILD_SHA must be a full 40-character commit SHA in lowercase hex');
+  if (isLambda(env)) {
+    if (!repo) problems.push('BUILD_REPO is not set; on Lambda the template sets it to the repository name');
+    if (!value) problems.push('BUILD_SHA is not set; on Lambda the template sets it to the commit deployed');
+  }
+  return { repo, sha };
 }
 
 /** Lambda sets this in every function's environment. */

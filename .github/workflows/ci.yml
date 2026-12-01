@@ -65,7 +65,8 @@ jobs:
       - run: npm run build:lambda
       - name: Start dist/lambda/run.sh
         run: |
-          CREDENTIAL_STORE=memory EXCHANGES=off PORT=3000 dist/lambda/run.sh > server.log 2>&1 &
+          CREDENTIAL_STORE=memory EXCHANGES=off BUILD_REPO=verifier-plus BUILD_SHA="$GITHUB_SHA" PORT=3000 \
+            dist/lambda/run.sh > server.log 2>&1 &
           for _ in $(seq 1 60); do
             if curl -sf http://localhost:3000/health/ready; then exit 0; fi
             sleep 1

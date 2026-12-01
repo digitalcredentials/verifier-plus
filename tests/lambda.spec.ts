@@ -26,9 +26,14 @@ async function roundTrip(request: APIRequestContext) {
   expect(deleteReply.ok()).toBeTruthy();
 }
 
-test('GET /health/ready is 200', async ({ request }) => {
+test('GET /health/ready is 200 and ready, naming its build', async ({ request }) => {
   const reply = await request.get('/health/ready');
-  expect(reply.status(), JSON.stringify(await reply.json())).toBe(200);
+  const body = await reply.json();
+  expect(reply.status(), JSON.stringify(body)).toBe(200);
+  expect(body.status).toBe('ready');
+  // Null where nothing sets BUILD_REPO and BUILD_SHA, such as the Docker image.
+  expect(body).toHaveProperty('build.repo');
+  expect(body).toHaveProperty('build.sha');
 });
 
 test('20 share-then-read round trips, 10 of them in parallel, all read back', async ({ request }) => {

@@ -1,5 +1,11 @@
 # verifier-plus Changelog
 
+## 3.1.0
+### Changed
+- `/health/ready` reports `status` as `ready` or `not-ready` instead of `UP` or `DOWN`, and adds `build`, the repository and commit of the running build. Its status codes are unchanged: 200 when ready, 503 when not. Anything that reads `status` from the body must be updated; `problems` and `components` are unchanged.
+### Added
+- `BUILD_REPO` and `BUILD_SHA`, which name the build. Required on AWS Lambda, where the deployment's template sets them and `/health/ready` answers 503 without them; optional elsewhere.
+
 ## 3.0.0
 ### Breaking
 - `CREDENTIAL_STORE` and `EXCHANGES` are required. Docker users who set only `DB_USER`, `DB_PASS` and `DB_HOST` must add `CREDENTIAL_STORE=mongodb`, and `EXCHANGES=on` to keep requesting credentials from the Learner Credential Wallet (or `EXCHANGES=off`). See the README's "Upgrading from 2.x".
