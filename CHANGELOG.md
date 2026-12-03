@@ -1,5 +1,11 @@
 # verifier-plus Changelog
 
+## 3.2.0
+### Added
+- A web app manifest at `/manifest.webmanifest` and `/manifest.json` (name, short name, icon), linked from every page, so the credential handler mediator shows VerifierPlus's name and icon when a page asks a wallet for a credential.
+- `Access-Control-Allow-Origin: *` on the manifest paths, `/favicon.ico` and the manifest's icons, so the mediator, on another origin, can read them. No other response gets the header.
+- `PLAYWRIGHT_HOST_MAP`, which runs the end-to-end tests against a host name before public DNS points at it: the browser through Chromium's host rules, and Playwright's request client through the same map. See the README's "Testing a host name before DNS points at it".
+
 ## 3.1.1
 ### Changed
 - `settings.contract.json` lists the settings under `functions["run.sh"].settings`, keyed by the Lambda handler, instead of a top-level `settings` list: the shape the deployment's pull request check reads. It also lists `AWS_LAMBDA_EXEC_WRAPPER` and `AWS_LWA_ENABLE_COMPRESSION`, which the Lambda deployment sets for the Lambda Web Adapter. No setting the app reads changed.
