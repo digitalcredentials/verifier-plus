@@ -295,7 +295,24 @@ You can also pass the value in on the command line if you like, e.g.,
 
 `PLAYWRIGHT_TEST_URL=http://localhost:3000 npm run test:e2e`
 
-`npm run test:e2e` runs three projects: `API` (the credential API), `DesktopChrome` (the pages), and `Lambda` (what a deployment on AWS Lambda must get right: readiness, reads straight after writes, and the size limits). The test that requests credentials from the wallet asks `/api/config` first and is skipped when exchanges are off. Some tests fetch credentials and registries from the internet.
+`npm run test:e2e` runs three projects: `API` (the credential API, and the cross-origin header on the web app manifest and icons), `DesktopChrome` (the pages), and `Lambda` (what a deployment on AWS Lambda must get right: readiness, reads straight after writes, and the size limits). The test that requests credentials from the wallet asks `/api/config` first and is skipped when exchanges are off. Some tests fetch credentials and registries from the internet.
+
+#### Testing a host name before DNS points at it
+
+`PLAYWRIGHT_HOST_MAP` sends the tests' connections for a host name to another host, while the URL, the `Host` header and the TLS server name stay the same. That tests a new deployment's certificate and host name mapping before public DNS points at it, for example a release to AWS before the switch:
+
+```
+PLAYWRIGHT_TEST_URL=https://verifierplus.org \
+PLAYWRIGHT_HOST_MAP="verifierplus.org=d-abc.execute-api.us-east-1.amazonaws.com,www.verifierplus.org=d-def.execute-api.us-east-1.amazonaws.com" \
+  npx playwright test --project=API --project=DesktopChrome --project=MobileChrome --project=Lambda
+```
+
+The value is a comma list of `host=target`, host names only (no ports). Unset, nothing changes. Every project follows the map, so one run covers all four:
+
+- The browser projects get Chromium's `--host-resolver-rules`.
+- Playwright's request client (the `API` and `Lambda` projects, and the `request` fixture in the browser tests) runs in Node and ignores Chromium's flags. [tests/helpers/hostMap.ts](./tests/helpers/hostMap.ts) replaces Node's `dns.promises.lookup`, which the request client calls for each new connection, with one that follows the map.
+
+That second part relies on how Playwright looks host names up, which a later Playwright could change. So when `PLAYWRIGHT_HOST_MAP` is set, a test in the `Lambda` project fails unless the request client's lookups of the test URL's host went through the map. If it fails after a Playwright upgrade, do not trust the other results of that run: check the API with `curl --connect-to <host>:443:<target>:443` instead, and fix the helper.
 
 Note too that you can set which browsers you'd like to run the tests on using the --project flag as described in this [Playwright doc](https://playwright.dev/docs/running-tests#run-tests-on-different-browsers). Note that you'll have to have defined the projects in the [playwright.config.ts](./playwright.config.ts).
 

@@ -1,8 +1,15 @@
 import { defineConfig, devices } from "@playwright/test";
 import path from 'path';
 import dotenv from 'dotenv';
+import { chromiumHostRules, installNodeHostMap, parseHostMap } from './tests/helpers/hostMap';
 // Read from .env.playwright
 dotenv.config({ path: path.resolve(__dirname, '.env.playwright') });
+
+// Optional: reach host names before public DNS points at them (see tests/helpers/hostMap.ts).
+// Every worker loads this file, so the request client follows the map in each one.
+const hostMap = parseHostMap(process.env.PLAYWRIGHT_HOST_MAP);
+installNodeHostMap(hostMap);
+const chromiumHostMap = hostMap.size ? { launchOptions: { args: [chromiumHostRules(hostMap)] } } : {};
 
 // Use process.env.PORT if set, otherwise fallback to port 3000
 const PORT = process.env.PORT || 3000;
@@ -80,6 +87,7 @@ export default defineConfig({
       testIgnore: /.*(api|lambda).spec.ts/,
       use: {
         ...devices["Desktop Chrome"],
+        ...chromiumHostMap,
       },
     },
     // {
@@ -102,6 +110,7 @@ export default defineConfig({
       testIgnore: /.*(api|lambda).spec.ts/,
       use: {
         ...devices["Pixel 5"],
+        ...chromiumHostMap,
       },
     },
    // {
