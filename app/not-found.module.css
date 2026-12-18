@@ -1,0 +1,37 @@
+/* As in the prototype: a white page, the message near the top. */
+.container {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  background: var(--paper);
+}
+
+.content {
+  flex: 1;
+  padding: 36px 16px 56px;
+}
+
+.message {
+  max-width: 44rem;
+  margin-inline: auto;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.title {
+  margin: 0;
+  font-size: var(--page-title-size);
+  line-height: 1.1;
+  letter-spacing: -.015em;
+  color: var(--heading);
+}
+
+.message p {
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.6;
+  color: var(--ink-2);
+  text-wrap: pretty;
+}

@@ -63,7 +63,6 @@ export default function Home() {
 
   useEffect(() => {
     document.documentElement.lang = "en";
-    document.title = "VerifierPlus Home page";
 
     polyfill.loadOnce()
       .then((_: any) => { console.log('CHAPI polyfill loaded.') })

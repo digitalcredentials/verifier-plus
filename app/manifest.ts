@@ -14,6 +14,10 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: 'VerifierPlus',
     short_name: 'VerifierPlus',
-    icons: [{ src: '/favicon.ico', sizes: '32x32' }],
+    icons: [
+      { src: '/favicon.ico', sizes: '32x32' },
+      { src: '/android-chrome-192x192.png', sizes: '192x192', type: 'image/png' },
+      { src: '/android-chrome-512x512.png', sizes: '512x512', type: 'image/png' },
+    ],
   };
 }
