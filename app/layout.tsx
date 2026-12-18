@@ -13,9 +13,30 @@ const figtree = localFont({
   display: "swap",
 });
 
+const description = "Check a verifiable digital credential, such as a badge, certificate or degree. Free, with no account needed. From Digital Credentials Commons.";
+
 export const metadata: Metadata = {
   title: "VerifierPlus",
-  description: "Academic Credential Verification",
+  description,
+  // The favicon set dccommons.org uses. The web app manifest (app/manifest.ts)
+  // lists the larger icons.
+  icons: {
+    icon: [
+      { url: "/favicon.ico", sizes: "any" },
+      { url: "/dcc-favicon.svg", type: "image/svg+xml" },
+    ],
+    apple: "/apple-touch-icon.png",
+  },
+  // The preview chats, email and social sites show for a pasted link. Sites that
+  // read it need an absolute image address. This one names verifierplus.org, so
+  // another instance's previews show the image from there.
+  openGraph: {
+    type: "website",
+    siteName: "VerifierPlus",
+    title: "VerifierPlus",
+    description,
+    images: [{ url: "https://verifierplus.org/android-chrome-512x512.png", width: 512, height: 512, alt: "Digital Credentials Commons logo" }],
+  },
 };
 
 export default function RootLayout({

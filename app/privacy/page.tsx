@@ -8,7 +8,6 @@ import { useEffect } from "react";
 const Privacy: NextPage = () => {
   useEffect(() => {
     document.documentElement.lang = "en";
-    document.title = "VerifierPlus Home page";
   }, []);
 
   return (

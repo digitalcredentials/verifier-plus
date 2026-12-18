@@ -22,7 +22,7 @@ test('both manifest paths serve the same manifest, with a name and square icons'
   expect(webmanifest).toEqual(json);
   expect(json.name).toBe('VerifierPlus');
   expect(json.short_name).toBe('VerifierPlus');
-  expect(json.icons.length).toBeGreaterThan(0);
+  expect(json.icons.map((icon: { sizes: string }) => icon.sizes)).toEqual(expect.arrayContaining(['192x192', '512x512']));
   for (const icon of json.icons) {
     const [width, height] = icon.sizes.split('x');
     expect(width, icon.src).toBe(height);

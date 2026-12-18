@@ -8,7 +8,6 @@ import { useEffect } from "react";
 const Terms: NextPage = () => {
   useEffect(() => {
     document.documentElement.lang = "en";
-    document.title = "VerifierPlus Home page";
   }, []);
 
   return (
