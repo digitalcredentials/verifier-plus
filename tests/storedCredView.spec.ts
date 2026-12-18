@@ -88,15 +88,20 @@ test('a stored credential should display', async ({ request, page }) => {
   await expect(page.getByText(generalErrorMessages.NOT_FOUND)).toBeVisible();
 });
 
-test('a stored presentation with no credential in it shows credential not found', async ({ request, page }) => {
-  const postReply = await request.post('/api/credentials/', {
-    data: { vp: { holder: 'did:example:holder', type: ['VerifiablePresentation'], verifiableCredential: [] } },
+for (const [shape, fields] of [
+  ['an empty credential list', { verifiableCredential: [] }],
+  ['no credential field', {}],
+] as const) {
+  test(`a stored presentation with ${shape} shows credential not found`, async ({ request, page }) => {
+    const postReply = await request.post('/api/credentials/', {
+      data: { vp: { holder: 'did:example:holder', type: ['VerifiablePresentation'], ...fields } },
+    });
+    expect(postReply.ok()).toBeTruthy();
+    const { url } = await postReply.json();
+
+    await page.goto(url.view);
+    await expect(page.getByText(generalErrorMessages.NOT_FOUND)).toBeVisible();
+
+    expect((await request.delete(url.unshare)).ok()).toBeTruthy();
   });
-  expect(postReply.ok()).toBeTruthy();
-  const { url } = await postReply.json();
-
-  await page.goto(url.view);
-  await expect(page.getByText(generalErrorMessages.NOT_FOUND)).toBeVisible();
-
-  expect((await request.delete(url.unshare)).ok()).toBeTruthy();
-});
+}
