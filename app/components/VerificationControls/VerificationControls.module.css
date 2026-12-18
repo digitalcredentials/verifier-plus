@@ -46,7 +46,7 @@
   border-radius: 5px;
   background-color: var(--primary);
   color: var(--contrast-text);
-  font-family: Verdana, sans-serif;
+  font-family: var(--font-sans);
   font-weight: bold;
 }
 

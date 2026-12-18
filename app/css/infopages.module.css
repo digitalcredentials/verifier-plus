@@ -18,15 +18,12 @@
 }
 
 .title {
-  letter-spacing: 0px;
   text-align: center;
-  font-family: Verdana, sans-serif;
-  font-size: 31px;
+  font-size: var(--page-title-size);
   line-height: 1.1;
   font-weight: bold;
-  letter-spacing: 0px;
-  color: var(--primary);
-  opacity: 1;
+  letter-spacing: -.015em;
+  color: var(--heading);
   margin-top: .5em;
 }
 

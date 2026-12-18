@@ -3,11 +3,9 @@ import { NextPage } from "next";
 import styles from '@/css/infopages.module.css'
 import { BottomBar } from "@/components/BottomBar/BottomBar";
 import { TopBar } from "@/components/TopBar/TopBar";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 
 const Faq: NextPage = () => {
-  const [isDark, setIsDark] = useState(false);
-
   useEffect(() => {
     document.documentElement.lang = "en";
     document.title = "VerifierPlus Home page";
@@ -15,7 +13,7 @@ const Faq: NextPage = () => {
 
   return (
     <main className={styles.main}>
-      <TopBar hasLogo={true} isDark={isDark} setIsDark={setIsDark}/>
+      <TopBar />
       <div className={styles.textContent}>
         <h1 className={styles.title}>VerifierPlus Frequently Asked Questions</h1>
         <h2 id="trust">Why trust us?</h2>
@@ -47,7 +45,7 @@ const Faq: NextPage = () => {
         <p>To learn more about the DCC please visit us at <a href='https://digitalcredentials.mit.edu'>digitalcredentials.mit.edu</a>.</p>
 
       </div>
-      <BottomBar isDark={isDark}/>
+      <BottomBar />
     </main>
   );
 }

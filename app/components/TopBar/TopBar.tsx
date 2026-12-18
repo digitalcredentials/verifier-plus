@@ -1,40 +1,9 @@
 'use client'
 import type { TopBarProps } from "./TopBar.d"
-import { ToggleSwitch } from "@/components/ToggleSwitch/ToggleSwitch";
 import Link from "next/link";
-import { useCallback, useEffect } from "react"
 import styles from './TopBar.module.css'
 
-export const TopBar = ({hasLogo = false, isDark, setIsDark, setCredential}: TopBarProps) => {
-
-  const enableDarkMode = useCallback(() => {
-    document.body.classList.add('darkmode');
-    localStorage.setItem('darkMode', 'true');
-    setIsDark(true);
-  },[setIsDark]);
-
-  // get local storage value for darkmode on mount
-  useEffect(() => {
-    let darkMode = localStorage.getItem('darkMode');
-    if (darkMode === 'true') { setIsDark(true); enableDarkMode(); }
-    else { setIsDark(false); }
-  },[setIsDark, enableDarkMode]);
-
-
-  const disableDarkMode = () => {
-    document.body.classList.remove('darkmode');
-    localStorage.setItem('darkMode', 'false');
-    setIsDark(false)
-  }
-
-  const handleToggle = () => {
-    if (isDark) {
-      disableDarkMode();
-    }
-    else {
-      enableDarkMode();
-    }
-  }
+export const TopBar = ({setCredential}: TopBarProps) => {
 
   const clearCredential = () => {
     if (setCredential) {
@@ -43,28 +12,19 @@ export const TopBar = ({hasLogo = false, isDark, setIsDark, setCredential}: TopB
   }
 
   return(
-      <header className={`${hasLogo ? styles.hasLogoContainer : styles.container}`}>
-        { hasLogo ? 
+      <header className={styles.header}>
+        <div className={styles.inner}>
+          {/* The click handler sits on a wrapper so it runs after the link's own. */}
           <div className={styles.logo} onClick={() => clearCredential()}>
-            <Link href='/'>
-              <div>
-                <p>VerifierPlus</p>
-              </div>
-              {/* <p>VerifierPlus</p> */}
+            <Link href='/' className={styles.brand}>
+              <img src='/dcc-favicon.svg' alt='' width={36} height={36} className={styles.mark} />
+              <span className={styles.names}>
+                <span className={styles.name}>VerifierPlus</span>
+                <span className={styles.from}>From Digital Credentials Commons</span>
+              </span>
             </Link>
           </div>
-         : null
-        }
-        <ToggleSwitch
-          isOn={isDark}
-          handleToggle={handleToggle}
-          icon={ <span aria-hidden className={`material-icons ${styles.darkmodeIcon}`}> dark_mode </span> }
-        />
-        {/* <button className={styles.loginButton} type='button'>
-          <span aria-hidden className={`material-icons ${styles.loginIcon}`}> login </span>
-          Login
-        </button>*/}
-        
+        </div>
       </header>
   )
 }

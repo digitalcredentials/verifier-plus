@@ -9,9 +9,13 @@
 }
 
 .errorCode {
-  font-size: 48px;
+  font-size: var(--page-title-size);
+  line-height: 1.1;
+  letter-spacing: -.015em;
+  color: var(--heading);
 }
 
 .message {
   font-size: medium;
+  color: var(--ink-2);
 }

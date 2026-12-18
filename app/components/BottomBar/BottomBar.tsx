@@ -1,25 +1,36 @@
-'use client'
 import Link from 'next/link';
-import type { BottomBarProps } from './BottomBar.d'
+import { version } from '../../../package.json';
 import styles from './BottomBar.module.css'
 
-export const BottomBar = ({isDark}: BottomBarProps) => {
+export const BottomBar = () => {
   return(
-    <footer className={styles.container}>
-      <div className={styles.logoContainer}>
-        <a href='https://digitalcredentials.mit.edu/'>
-          <img
-            src={isDark ? '/DarkModeLogo.png' : '/LightModeLogo.png'}
-            alt='Digital Credentials Consortium logo'
-            className={styles.logo}
-          />
-        </a>
-      </div>
-      <div className={styles.linkContainer}>
-        <Link href='/terms' className={styles.link}>Terms and Conditions of Use</Link>
-        <Link href='/privacy' className={styles.link}>Privacy Policy</Link>
-        <Link className={styles.link} href='https://accessibility.mit.edu/'>Accessibility</Link>
-        <Link className={styles.link} href='https://github.com/digitalcredentials/verifier-plus'>View on Github</Link>
+    <footer className={styles.footer}>
+      <div className={styles.inner}>
+        <div className={styles.about}>
+          <a href='https://dccommons.org' className={styles.aboutLogo}>
+            <img
+              src='/dcc-lockup-one-line.svg'
+              alt='Digital Credentials Commons'
+              width={240}
+              height={36}
+              className={styles.lockup}
+            />
+          </a>
+          <span>
+            Digital Credentials Commons (DCC) is a growing community of institutions, organizations, vendors, and
+            learners that are advancing the use of privacy-first, portable, verifiable digital credentials.
+          </span>
+          <span>
+            © 2026 Digital Credentials Commons, LLC · <span className={styles.nowrap}>Version {version}</span>
+          </span>
+        </div>
+        <nav aria-label='Footer' className={styles.links}>
+          <Link href='/faq'>FAQ</Link>
+          <a href='https://dccommons.org'>dccommons.org</a>
+          <a href='https://github.com/digitalcredentials/verifier-plus'>GitHub</a>
+          <Link href='/terms'>Terms and Conditions of Use</Link>
+          <Link href='/privacy'>Privacy Policy</Link>
+        </nav>
       </div>
     </footer>
   )

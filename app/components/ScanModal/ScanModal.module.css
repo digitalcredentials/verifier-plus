@@ -32,7 +32,7 @@
 .title {
   color: var(--text);
   text-align: left;
-  font: normal normal bold 20px/24px Verdana;
+  font: normal normal bold 20px/24px var(--font-sans);
   letter-spacing: 0px;
   opacity: 1;
 }

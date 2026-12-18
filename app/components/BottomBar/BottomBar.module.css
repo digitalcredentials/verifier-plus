@@ -1,37 +1,60 @@
-.container {
-  padding-inline: 16px;
-  padding-block:8px;
+.footer {
   width: 100%;
+  margin-top: 48px;
+  background: var(--wash);
+  border-top: 1px solid var(--rule);
+}
+
+.inner {
+  max-width: 68rem;
+  margin-inline: auto;
+  padding: 28px clamp(16px, 4vw, 40px);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px 40px;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--ink-2);
+}
+
+.about {
   display: flex;
   flex-direction: column;
-  justify-content: center;
-  align-content: center;
+  gap: 10px;
+  min-width: 0;
 }
 
-.logoContainer {
-  width: 100%;
-  display: flex;
-  justify-content: center;
-  margin-top: 32px;
+/* Only as wide as the logo, so the space beside it isn't part of the link */
+.aboutLogo {
+  align-self: flex-start;
 }
 
-.linkContainer {
-  width: 100%;
+.lockup {
+  display: block;
+  width: 240px;
+  height: auto;
+}
+
+.nowrap {
+  white-space: nowrap;
+}
+
+.links {
   display: flex;
-  justify-content: center;
-  gap: 8px 32px;
   flex-wrap: wrap;
+  gap: 0 22px;
+  font-weight: 500;
 }
 
-.link {
-  text-align: left;
-  text-decoration: underline;
-  font: normal normal normal 14px/17px Verdana;
-  color: var(--text);
+.links a {
+  display: inline-block;
+  padding-block: 10px;
 }
 
-.logo {
-  margin-bottom: 24px;
-  width: 113px;
-  height: 35px;
+@media screen and (max-width: 640px) {
+  .lockup {
+    width: 220px;
+  }
 }
