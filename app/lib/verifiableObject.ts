@@ -37,6 +37,10 @@ export function extractCredentialsFrom(obj: VerifiableObject): VerifiableCredent
 
   if (isVerifiablePresentation(obj)) {
     const { verifiableCredential } = obj;
+    // A presentation may carry no credential, such as one that only proves who the holder is.
+    if (verifiableCredential === undefined || verifiableCredential === null) {
+      return [];
+    }
 
     if (verifiableCredential instanceof Array) {
       return verifiableCredential;

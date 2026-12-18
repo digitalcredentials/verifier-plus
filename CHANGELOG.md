@@ -9,7 +9,7 @@
 - Tab titles name the page: "VerifierPlus FAQ", "VerifierPlus Terms and Conditions of Use" and "VerifierPlus Privacy Policy". Every other page stays "VerifierPlus". Before, every tab said "VerifierPlus": the pages' scripts that set "VerifierPlus Home page" were overridden and are removed.
 - The search description is "Check a verifiable digital credential, such as a badge, certificate or degree. Free, with no account needed. From Digital Credentials Commons." in place of "Academic Credential Verification".
 - The favicon is DCC's, as on dccommons.org, with an SVG version and an Apple touch icon. The web app manifest keeps its name and `/favicon.ico` entry and adds the DCC mark at 192 and 512 px, which also get `Access-Control-Allow-Origin: *`.
-- A stored share whose credential list is empty shows the same credential not found message as a share that isn't there.
+- A stored share with no credential in it shows the same credential not found message as a share that isn't there. Before, a presentation with no credential field at all left the page stuck on "Verifying…".
 ### Added
 - Link previews: Open Graph title, description, site name and image (the DCC mark, from verifierplus.org), for links pasted into chats, email and social sites.
 - A "Page not found" page, with the site's header and footer, for addresses the site doesn't have. It still answers with status 404.
