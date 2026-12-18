@@ -2,7 +2,6 @@
 import { BottomBar } from "@/components/BottomBar/BottomBar"
 import { TopBar } from "@/components/TopBar/TopBar"
 import styles from './[publicCredentialId].module.css'
-import { useState } from "react"
 
 export default function DashboardLayout({
   children,
@@ -10,14 +9,12 @@ export default function DashboardLayout({
   children: React.ReactNode
 }) {
 
-    const [isDark, setIsDark] = useState(false);
-
   return (
 
         <main className={styles.container}>
-             <TopBar hasLogo={true} isDark={isDark} setIsDark={setIsDark} />
+             <TopBar />
                   {children}
-            <BottomBar isDark={isDark} />
+            <BottomBar />
            </main>
 
   )

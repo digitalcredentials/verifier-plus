@@ -1,5 +1,14 @@
 # verifier-plus Changelog
 
+## Unreleased
+### Changed
+- The site takes the Digital Credentials Commons look: the Figtree typeface, served from the site itself, and DCC's colors for text, links, headings and buttons. Buttons have less rounded corners and darken on hover, links darken on hover, and keyboard focus shows an outline.
+- The header shows the DCC mark beside "VerifierPlus, From Digital Credentials Commons" on every page, the home page included. The footer shows the DCC logo, a line about DCC, the copyright line and the version number, with links to the FAQ, dccommons.org, GitHub, the terms and the privacy policy. The Digital Credentials Consortium logo and the link to MIT's accessibility page are gone.
+- The version number moves from under the home page's introduction to the footer.
+- The titles of the FAQ, terms, privacy and credential not found pages, and the credential's name in the results, share one size.
+### Removed
+- Dark mode. The site is light only, and a dark mode choice saved in the browser is ignored.
+
 ## 3.2.0
 ### Added
 - A web app manifest at `/manifest.webmanifest` and `/manifest.json` (name, short name, icon), linked from every page, so the credential handler mediator shows VerifierPlus's name and icon when a page asks a wallet for a credential.

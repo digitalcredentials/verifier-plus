@@ -1,66 +1,58 @@
-.container {
-  padding-inline: 16px;
-  gap: 16px;
-  align-items: center;
-  padding-top: 16px;
-  display: flex;
+.header {
   width: 100%;
-  justify-content: flex-end;
+  background: var(--paper);
+  border-bottom: 1px solid var(--rule);
 }
 
-.hasLogoContainer {
-  padding-inline: 16px;
-  gap: 16px;
-  align-items: center;
-  /* padding-top: 16px; */
-  display: flex;
-  width: 100%;
-  justify-content: flex-end;
-  background-color: var(--contrast-text);
-}
-
-.loginButton {
-  padding: 8px 16px;
+.inner {
+  max-width: 68rem;
+  margin-inline: auto;
+  padding-inline: clamp(16px, 4vw, 40px);
+  min-height: 72px;
   display: flex;
   align-items: center;
-  min-height: 36px;
-  background: none;
-  border: none;
-  gap: 8px;
-  color: var(--dark-text);
-  font-family: Verdana, sans-serif;
-  font-size: 14px;
-  line-height: 1;
-  font-weight: 500;
-
-}
-
-.darkmodeIcon {
-  font-size: 18px;
-}
-
-.loginIcon {
-  font-size: 18px;
 }
 
 .logo {
   display: flex;
-  align-items: center;
-  gap: 12px;
-  flex-grow: 1;
-  cursor: pointer;
 }
 
-.logo p {
-  flex-grow: 1;
-  font-size: 16px;
-  font-family: Verdana, sans-serif;
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--heading);
+  text-decoration: none;
+}
+
+.brand:hover {
+  color: var(--heading);
+}
+
+.mark {
+  flex: none;
+  border-radius: 8px;
+}
+
+.names {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+}
+
+.name {
+  font-size: 18px;
   font-weight: 700;
-  color: var(--primary);
+}
 
-} 
+.from {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-2);
+}
 
-.betaTag {
-  font-size: 12px;
-  
+@media screen and (max-width: 640px) {
+  .from {
+    font-size: 12px;
+  }
 }

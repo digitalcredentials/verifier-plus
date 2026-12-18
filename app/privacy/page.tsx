@@ -3,11 +3,9 @@ import { NextPage } from "next";
 import styles from '@/css/infopages.module.css'
 import { BottomBar } from "@/components/BottomBar/BottomBar";
 import { TopBar } from "@/components/TopBar/TopBar";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 
 const Privacy: NextPage = () => {
-  const [isDark, setIsDark] = useState(false);
-
   useEffect(() => {
     document.documentElement.lang = "en";
     document.title = "VerifierPlus Home page";
@@ -15,7 +13,7 @@ const Privacy: NextPage = () => {
 
   return (
     <main className={styles.main}>
-      <TopBar hasLogo={true} isDark={isDark} setIsDark={setIsDark}/>
+      <TopBar />
       <div className={styles.textContent}>
         <div>
           <h1 className={styles.title}>VerifierPlus Privacy Policy</h1>
@@ -42,7 +40,7 @@ const Privacy: NextPage = () => {
           <p>The controller for your personal information is the VerifierPlus project at MIT. We can be contacted at verifierplus-support -at- mit -dot- edu.</p>
         </div>
       </div>
-      <BottomBar isDark={isDark}/>
+      <BottomBar />
     </main>
   );
 }

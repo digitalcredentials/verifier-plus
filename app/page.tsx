@@ -19,7 +19,6 @@ import { QRCodeSVG } from 'qrcode.react';
 import { v4 as uuidv4 } from 'uuid';
 import Link from 'next/link'
 import { pollExchange } from '@/lib/exchanges';
-import packageJson from '../package.json';
 import * as polyfill from 'credential-handler-polyfill'
 
 // NOTE: We currently only support one credential at a time. If a presentation with more than one credential
@@ -30,7 +29,6 @@ const randomPageId = uuidv4();
 
 export default function Home() {
   const [textArea, setTextArea] = useState('');
-  const [isDark, setIsDark] = useState(false);
   const [file, setFile] = useState<File | null>(null);
   const [isOpen, setIsOpen] = useState(false);
   const [textAreaError, setTextAreaError] = useState(false);
@@ -46,7 +44,6 @@ export default function Home() {
   // left is dropped. The address can't be used for this, because Next.js
   // changes it only after the logo's click has been handled.
   const linkLoad = useRef(0);
-  const { version } = packageJson;
   // TEMPORARY(transaction-service): remove with the in-app exchange
   // Where wallets reach this server's exchanges; null while /api/config has not
   // answered and when exchanges are off, which both hide the wallet button.
@@ -416,7 +413,7 @@ export default function Home() {
   if (credential !== undefined) {
     return (
       <main className={styles.container}>
-        <TopBar hasLogo={true} isDark={isDark} setIsDark={setIsDark} setCredential={goHome} />
+        <TopBar setCredential={goHome} />
         <div className={styles.verifyContainer}>
           <VerificationContext.Provider value={credentialContext}>
             <Container>
@@ -426,7 +423,7 @@ export default function Home() {
           </VerificationContext.Provider>
         </div>
 
-        <BottomBar isDark={isDark} />
+        <BottomBar />
       </main>
     );
   }
@@ -434,7 +431,7 @@ export default function Home() {
   if (linkStatus !== 'idle') {
     return (
       <main className={styles.container}>
-        <TopBar hasLogo={true} isDark={isDark} setIsDark={setIsDark} setCredential={goHome} />
+        <TopBar setCredential={goHome} />
         {linkStatus === 'loading' ? (
           <div className={styles.linkLoading} role="status" aria-label="Loading credential">
             <span className={styles.spinner}></span>
@@ -442,7 +439,7 @@ export default function Home() {
         ) : (
           <LoadingError />
         )}
-        <BottomBar isDark={isDark} />
+        <BottomBar />
       </main>
     );
   }
@@ -493,13 +490,12 @@ export default function Home() {
 
   return (
     <main className={styles.container}>
-      <TopBar isDark={isDark} setIsDark={setIsDark} setCredential={setCredential} />
+      <TopBar setCredential={setCredential} />
       <div className={styles.contentContainer}>
         <div>
           <h1 className={styles.title}>
             VerifierPlus
           </h1>
-          <p className={styles.version}>Version {version}</p>
           <p className={styles.descriptionBlock}>
             VerifierPlus allows users to verify any <Link href='faq#supported'>supported</Link> digital academic
             credential.
@@ -621,7 +617,7 @@ export default function Home() {
 
         <ScanModal isOpen={isOpen} setIsOpen={setIsOpen} onScan={onScan} setErrorMessage={setScanError} />
       </div>
-      <BottomBar isDark={isDark} />
+      <BottomBar />
     </main>
   )
 }

@@ -3,11 +3,9 @@ import { NextPage } from "next";
 import styles from '@/css/infopages.module.css'
 import { BottomBar } from "@/components/BottomBar/BottomBar";
 import { TopBar } from "@/components/TopBar/TopBar";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 
 const Terms: NextPage = () => {
-  const [isDark, setIsDark] = useState(false);
-
   useEffect(() => {
     document.documentElement.lang = "en";
     document.title = "VerifierPlus Home page";
@@ -15,7 +13,7 @@ const Terms: NextPage = () => {
 
   return (
     <main className={styles.main}>
-      <TopBar hasLogo={true} isDark={isDark} setIsDark={setIsDark}/>
+      <TopBar />
       <div className={styles.textContent}>
         <h1 className={styles.title}>TERMS AND CONDITIONS OF USE</h1>
             <p >Welcome to the VerifierPlus site (the “Site”). The Site is an open source digital credential verification and public sharing website developed by the <a href="https://digitalcredentials.mit.edu">Digital Credentials Consortium</a>, a network of leading international universities designing an open infrastructure for academic credentials. By accessing this Site, users agree to be bound by the following terms and conditions which may be revised at any time. Users are encouraged to visit this page periodically to review the current terms and conditions, as your continued use of this Site signifies your agreement to these term and conditions. If you do not understand or do not agree to be bound by these terms and conditions, please exit this Site immediately.</p>
@@ -32,7 +30,7 @@ const Terms: NextPage = () => {
             </ol>
             <p >Effective Date September 14, 2022</p>
       </div>
-      <BottomBar isDark={isDark}/>
+      <BottomBar />
     </main>
   );
 }
