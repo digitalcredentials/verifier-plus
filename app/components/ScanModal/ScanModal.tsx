@@ -95,7 +95,7 @@ export const ScanModal = ({ isOpen, setIsOpen, onScan, setErrorMessage }: ScanMo
             <div className={styles.overlay} onClick={closeModal} >
               <div className={styles.container}>
                 <div className={styles.topRow}>
-                  <span className={styles.title}>Scan a QR Code</span>
+                  <h2 className={styles.title}>Scan a QR code</h2>
                   <button onClick={closeModal} className={styles.closeModalButton}>
                     <span className="material-icons-outlined">close</span>
                   </button>

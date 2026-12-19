@@ -6,7 +6,7 @@ import { TestId } from "@/lib/testIds"
 // The /api/proxy request that fetches the vc url is intercepted, so no live server is needed.
 
 const NOT_FOUND = '404 credential not found'
-const HOME_PAGE_TEXT = 'Paste JSON or URL'
+const HOME_PAGE_TEXT = 'Paste a credential or a link to one'
 const vcLink = `/#verify?vc=${encodeURIComponent('https://example.com/credentials/123')}`
 
 // Counts, in window.proxyAnswersRead, the /api/proxy answers the page has read as JSON.

@@ -30,7 +30,8 @@
 }
 
 .title {
-  color: var(--text);
+  margin: 0;
+  color: var(--heading);
   text-align: left;
   font: normal normal bold 20px/24px var(--font-sans);
   letter-spacing: 0px;

@@ -10,11 +10,17 @@
 - The search description is "Check a verifiable digital credential, such as a badge, certificate or degree. Free, with no account needed. From Digital Credentials Commons." in place of "Academic Credential Verification".
 - The favicon is DCC's, as on dccommons.org, with an SVG version and an Apple touch icon. The web app manifest keeps its name and `/favicon.ico` entry and adds the DCC mark at 192 and 512 px, which also get `Access-Control-Allow-Origin: *`.
 - A stored share with no credential in it shows the same credential not found message as a share that isn't there. Before, a presentation with no credential field at all left the page stuck on "Verifying…".
+- The home page says what VerifierPlus checks: "Check a verifiable digital credential, such as a badge, certificate or degree. Works with W3C Verifiable Credentials and Open Badges 3.0." The introduction under it says VerifierPlus doesn't keep a copy of the credentials you check, that it's free with no account, and that it's open source from Digital Credentials Commons, with a link to the FAQ. It replaces the paragraph about the Digital Credentials Consortium, and with it that paragraph's links to the FAQ's "supported" and "Why trust us?" answers. The home page's background is white.
+- The home page has two sections. "Check a credential" holds the paste box (now labeled "Paste a credential or a link to one"), the file drop zone and "Scan QR code", each with a line on when to use it that screen readers read with the control. "See how a website requests a credential" holds the request from the Learner Credential Wallet mobile app, which moves from the top of the page to the end. Its button reads "Request a credential from the Learner Credential Wallet mobile app" (was "Request credentials from LCW"), and its steps are spelled out. That section, and the introduction's sentence about it, show only when exchanges are on, as the request did before.
+- Each home page error shows under the control it's about. A click anywhere in the file drop zone opens the file picker, and keyboard focus on it shows an outline.
+- "Scan QR Code" becomes "Scan QR code", and the scan dialog's title, "Scan a QR code", is a heading.
+- Screen readers hear whether the mobile app request is open, a text alternative for its QR code, and no longer the names of the icons on the home page's buttons and errors ("qr_code_scanner", "warning").
 ### Added
 - Link previews: Open Graph title, description, site name and image (the DCC mark, from verifierplus.org), for links pasted into chats, email and social sites.
 - A "Page not found" page, with the site's header and footer, for addresses the site doesn't have. It still answers with status 404.
 ### Removed
 - Dark mode. The site is light only, and a dark mode choice saved in the browser is ignored.
+- The home page's "Request from web wallet via CHAPI" button, because the request doesn't work. The code behind it stays.
 
 ## 3.2.0
 ### Added

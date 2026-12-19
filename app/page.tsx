@@ -26,6 +26,10 @@ import * as polyfill from 'credential-handler-polyfill'
 
 const randomPageId = uuidv4();
 
+// The "Request from web wallet via CHAPI" button is hidden because the request
+// doesn't work. Its code stays; set this to true to show it again.
+const SHOW_CHAPI_BUTTON = false;
+
 
 export default function Home() {
   const [textArea, setTextArea] = useState('');
@@ -445,7 +449,7 @@ export default function Home() {
 
 
   // TEMPORARY(transaction-service): remove with the in-app exchange
-  // (from here to stopPolling, and the "Request credentials from LCW" block below)
+  // (from here to stopPolling, and the mobile app request below)
   const WALLET_DEEP_LINK = 'https://lcw.app/request'
   const exchangeUrl = `${exchangeServerUrl}/api/exchanges/${randomPageId}`
 
@@ -459,7 +463,7 @@ export default function Home() {
   const encodedRequest = encodeURI(JSON.stringify(chapiRequest));
   const lcwRequestUrl = `${WALLET_DEEP_LINK}?request=${encodedRequest}`;
 
-  const lcwIcon = <span><img className={styles.lcwIcon} src="/LcwIcon.png" alt="LCW icon" /></span>
+  const lcwIcon = <img className={styles.lcwIcon} src="/LcwIcon.png" alt="" />
   const spinner = <span className={styles.spinner}></span>
 
   const startPolling = () => {
@@ -488,134 +492,176 @@ export default function Home() {
   };
 
   return (
-    <main className={styles.container}>
+    <main className={`${styles.container} ${styles.home}`}>
       <TopBar setCredential={setCredential} />
       <div className={styles.contentContainer}>
-        <div>
+        <div className={styles.intro}>
           <h1 className={styles.title}>
             VerifierPlus
           </h1>
-          <p className={styles.descriptionBlock}>
-            VerifierPlus allows users to verify any <Link href='faq#supported'>supported</Link> digital academic
-            credential.
-            This site is hosted by
-            the <a href='https://digitalcredentials.mit.edu/'>Digital Credentials Consortium</a>
-            , a network of leading international universities designing an open
-            infrastructure for digital academic credentials. <Link href='faq#trust'>Why trust us?</Link>
+          <p className={styles.lead}>
+            Check a verifiable digital credential, such as a badge, certificate or degree. Works with W3C
+            Verifiable Credentials and Open Badges 3.0.
+          </p>
+          <p className={styles.sub}>
+            VerifierPlus doesn&apos;t keep a copy of the credentials you check. It&apos;s free, and you don&apos;t
+            need an account.
+            {/* TEMPORARY(transaction-service): the demo below shows only when exchanges are on */}
+            {exchangeServerUrl && ' You can also see how a website requests a credential from a wallet.'}
+            {' '}It&apos;s open source, from <a href='https://dccommons.org'>Digital Credentials Commons</a>.
+            Have questions? See the <Link href='/faq'>FAQ</Link>.
           </p>
         </div>
 
-        {scanError && (
-          <div className={styles.errorContainer}>
-            <span className="material-icons-outlined">
-              warning
-            </span>
-            <p className={styles.error}>
-              Invalid QR code
-            </p>
-          </div>
-        )}
+        <div className={styles.section}>
+          <h2>Check a credential</h2>
+          <p>
+            Find out whether a credential has been changed since it was signed, whether it has expired or been
+            revoked, and whether its issuer is on a list of known issuers. You&apos;ll see the result, what was
+            checked and who issued it.
+          </p>
+        </div>
 
-        {/* TEMPORARY(transaction-service): remove with the in-app exchange */}
-        {exchangeServerUrl && (
-          <div className={styles.lcwContainer} data-testid="lcw-request-btn">
-            <Accordion
-              iconClosed={lcwIcon}
-              iconOpen={spinner}
-              onOpen={startPolling}
-              onClose={() => stopPolling(undefined)}
-              title="Request credentials from LCW" >
-              {/*             <p>
-                <a className={styles.lcwLink} target={'_blank'} rel={'noreferrer'} href={lcwRequestUrl}><h3>Mobile Link</h3></a>
-              </p> */}
-              <div><h5 className={styles.lcwLink}>Scan QR code with phone camera to open:</h5></div>
-              <div className={styles.qrCode}>
-                <QRCodeSVG value={lcwRequestUrl} data-testid="lcw-qr-request" data-testvalue={lcwRequestUrl}/>
-              </div>
-            </Accordion>
-          </div>
-        )}
-
-        <div className={styles.textAreaContainer}>
-          <div className={styles.floatingTextarea}>
+        <div>
+          <div className={styles.textAreaContainer}>
             <textarea
               aria-labelledby='textarea-label'
+              aria-describedby='textarea-hint'
               placeholder=' '
               value={textArea}
               onChange={(e) => setTextArea(e.target.value)}
               id='textarea'
               data-testid="vc-text-area"
             />
-            <label id='textarea-label' htmlFor='textarea'>Paste JSON or URL</label>
+            <label id='textarea-label' htmlFor='textarea'>Paste a credential or a link to one</label>
+            <Button data-testid="verify-btn" className={styles.verifyTextArea} text='Verify' onClick={verifyTextArea}/>
           </div>
-          <Button data-testid="verify-btn" className={styles.verifyTextArea} text='Verify' onClick={verifyTextArea}/>
+          <p className={styles.hint} id='textarea-hint'>
+            For example, a share link from a wallet app, or the credential&apos;s JSON.
+          </p>
+
+          {textAreaError && (
+            <div className={styles.errorContainer}>
+              <span className="material-icons-outlined" aria-hidden="true">
+                warning
+              </span>
+              <p className={styles.error}>
+                The JSON is not a Verifiable Credential or an Open Badge 3.0
+              </p>
+            </div>
+          )}
         </div>
-
-        {textAreaError && (
-          <div className={styles.errorContainer}>
-            <span className="material-icons-outlined">
-              warning
-            </span>
-            <p className={styles.error}>
-              The JSON is not a Verifiable Credential or an Open Badge 3.0
-            </p>
-          </div>
-        )}
-
-        <div
-          className={styles.dndUpload}
-          onDrop={handleFileDrop}
-          onDragOver={(e) => e.preventDefault()}
-        >
-          <label htmlFor="file-upload" className={styles.dndUploadText}>
-            Drag and drop a file here or {' '}
-            <span className={styles.browseLink}>
-              browse
-            </span>
-          </label>
-
-          <input
-            type="file"
-            id="file-upload"
-            className={styles.visuallyHidden}
-            onChange={handleBrowse}
-            accept=".json,.png"
-          />
-
-          <span className={styles.supportText}>Supports JSON</span>
-        </div>
-
-        <div style={{ marginTop: '1em' }}>
-          <Button
-            icon={<span className="material-icons">qr_code_scanner</span>}
-            className={styles.scan}
-            text='Scan QR Code'
-            onClick={ScanButtonOnClick}
-          />
-        </div>
-
-        {fileError && (
-          <div className={styles.errorContainer}>
-            <span className="material-icons-outlined">
-              warning
-            </span>
-            <p className={styles.error}>
-              Json cannot be parsed
-            </p>
-          </div>
-        )}
 
         <div>
-          <Button
-            icon={<span className="material-icons">wallet</span>}
-            className={styles.scan}
-            text='Request from web wallet via CHAPI'
-            onClick={requestVcOnClick}
-          />
+          <div
+            className={styles.dndUpload}
+            onDrop={handleFileDrop}
+            onDragOver={(e) => e.preventDefault()}
+          >
+            <label htmlFor="file-upload" className={styles.dndUploadLabel}>
+              Drag and drop a file here or {' '}
+              <span className={styles.browseLink}>
+                browse
+              </span>
+            </label>
+
+            <input
+              type="file"
+              id="file-upload"
+              className={styles.visuallyHidden}
+              onChange={handleBrowse}
+              accept=".json,.png"
+              aria-describedby="file-upload-hint"
+            />
+
+            <span className={styles.supportText} id="file-upload-hint">
+              For a credential saved as a file: a JSON file, or a PNG badge image with the credential inside
+            </span>
+          </div>
+
+          {fileError && (
+            <div className={styles.errorContainer}>
+              <span className="material-icons-outlined" aria-hidden="true">
+                warning
+              </span>
+              <p className={styles.error}>
+                Json cannot be parsed
+              </p>
+            </div>
+          )}
         </div>
 
-        <ScanModal isOpen={isOpen} setIsOpen={setIsOpen} onScan={onScan} setErrorMessage={setScanError} />
+        <div className={styles.row}>
+          <Button
+            icon={<span className="material-icons" aria-hidden="true">qr_code_scanner</span>}
+            className={styles.scan}
+            text='Scan QR code'
+            onClick={ScanButtonOnClick}
+            ariaDescribedBy='scan-hint'
+          />
+          <p className={styles.hint} id='scan-hint'>
+            For a credential shown as a QR code, on paper or a screen. Uses your camera.
+          </p>
+
+          {scanError && (
+            <div className={styles.errorContainer}>
+              <span className="material-icons-outlined" aria-hidden="true">
+                warning
+              </span>
+              <p className={styles.error}>
+                Invalid QR code
+              </p>
+            </div>
+          )}
+        </div>
+
+        {/* TEMPORARY(transaction-service): remove with the in-app exchange */}
+        {exchangeServerUrl && (
+          <>
+            <div className={`${styles.section} ${styles.demo}`}>
+              <h2>See how a website requests a credential</h2>
+              <p>
+                A website, such as an online job application, can ask for a credential straight from someone&apos;s
+                wallet instead of asking them to upload a file. Try it with the Learner Credential Wallet mobile app.
+              </p>
+            </div>
+
+            <div className={styles.lcwContainer} data-testid="lcw-request-btn">
+              <Accordion
+                iconClosed={lcwIcon}
+                iconOpen={spinner}
+                onOpen={startPolling}
+                onClose={() => stopPolling(undefined)}
+                title="Request a credential from the Learner Credential Wallet mobile app" >
+                <p className={styles.lcwSteps}>
+                  Scan this code with your phone&apos;s camera. It opens the Learner Credential Wallet app, where you
+                  choose a credential to send. VerifierPlus checks it and shows the result on this page.
+                </p>
+                <QRCodeSVG
+                  className={styles.qrCode}
+                  value={lcwRequestUrl}
+                  size={132}
+                  title="QR code that opens the Learner Credential Wallet app"
+                  data-testid="lcw-qr-request"
+                  data-testvalue={lcwRequestUrl}
+                />
+              </Accordion>
+            </div>
+          </>
+        )}
+
+        {SHOW_CHAPI_BUTTON && (
+          <div>
+            <Button
+              icon={<span className="material-icons" aria-hidden="true">wallet</span>}
+              className={styles.scan}
+              text='Request from web wallet via CHAPI'
+              onClick={requestVcOnClick}
+            />
+          </div>
+        )}
       </div>
+      <ScanModal isOpen={isOpen} setIsOpen={setIsOpen} onScan={onScan} setErrorMessage={setScanError} />
       <BottomBar />
     </main>
   )

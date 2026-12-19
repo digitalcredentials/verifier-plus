@@ -6,4 +6,6 @@ export type ButtonProps = {
   icon?: ReactElement | null;
   onClick?: (e: React.SyntheticEvent) => void;
   className?: string;
+  // the id of the text that says what the button is for
+  ariaDescribedBy?: string;
 }
