@@ -1,9 +1,10 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useId, useState } from 'react';
 import type { AccordionProps } from './Accordion.d';
 import styles from './Accordion.module.css';
 
 export const Accordion = ({iconClosed, iconOpen, title, onOpen, onClose, children}: AccordionProps) => {
   const [isOpen, setIsOpen] = useState(false);
+  const panelId = useId();
 
   const toggleOpen = () => {
     setIsOpen(!isOpen);
@@ -21,12 +22,15 @@ export const Accordion = ({iconClosed, iconOpen, title, onOpen, onClose, childre
   }, [isOpen]);
 
   return (
-    <div className={`${styles.floatingTextarea}`}>
-
-      <button className={`${styles.button}`} onClick={toggleOpen}>
-      {isOpen ? <span>{iconOpen}</span> : <span>{iconClosed}</span>} {title} {isOpen ? ' - ' : ' + '}
+    <div>
+      <button type="button" className={styles.button} onClick={toggleOpen} aria-expanded={isOpen} aria-controls={panelId}>
+        <span className={styles.icon}>{isOpen ? iconOpen : iconClosed}</span>
+        <span>{title}</span>
+        <span className={styles.marker} aria-hidden="true">{isOpen ? '−' : '+'}</span>
       </button>
-      {isOpen && <div className={`${styles.floatingTextarea}`}>{children}</div>}
+      <div id={panelId} className={styles.panel} hidden={!isOpen}>
+        {isOpen && children}
+      </div>
     </div>
   );
 }
