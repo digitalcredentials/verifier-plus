@@ -23,12 +23,16 @@ export const VerificationControls = ({ verificationResult, verifyCredential }: V
           </div> */}
         <ResultLog verificationResult={verificationResult as VerifyResponse} />
         <div className={styles.lastChecked}>Last Checked: {DateTime.now().toLocaleString(DateTime.DATE_MED)}</div>
+        {/* A new tab, because Back from the FAQ can't bring back results from a pasted or uploaded credential */}
+        <a className={styles.faqLink} href='/faq#results' target='_blank' rel='noopener noreferrer'>
+          What do these results mean?<span className={styles.visuallyHidden}> (opens in new tab)</span>
+        </a>
         </div>
       </div>
-      
+
       <button className={styles.verifyButton} type="button" onClick={verifyCredential}>
         <span className="material-icons">sync</span>
-        Run Verification
+        Run verification
       </button>
     </div>
   );

@@ -34,6 +34,27 @@
   margin-top: 4px;
 }
 
+/* At least 24px tall, so it's easy to tap */
+.faqLink {
+  display: inline-block;
+  margin-top: 6px;
+  padding-block: 2px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  clip: rect(0, 0, 0, 0);
+  border: 0;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
 .verifyButton {
   margin-top: 12px;
   background-color: var(--background);
