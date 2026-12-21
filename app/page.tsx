@@ -508,7 +508,10 @@ export default function Home() {
             need an account.
             {/* TEMPORARY(transaction-service): the demo below shows only when exchanges are on */}
             {exchangeServerUrl && ' You can also see how a website requests a credential from a wallet.'}
-            {' '}It&apos;s open source, from <a href='https://dccommons.org'>Digital Credentials Commons</a>.
+            {' '}It&apos;s open source, from{' '}
+            <a href='https://dccommons.org' target='_blank' rel='noopener noreferrer'>
+              Digital Credentials Commons<span className={styles.visuallyHidden}> (opens in new tab)</span>
+            </a>.
             Have questions? See the <Link href='/faq'>FAQ</Link>.
           </p>
         </div>

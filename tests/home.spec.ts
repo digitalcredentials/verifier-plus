@@ -31,7 +31,10 @@ test('the home page says what VerifierPlus checks, and each way to check has a h
 
   const intro = page.getByText("VerifierPlus doesn't keep a copy of the credentials you check.");
   await expect(intro).toContainText("It's free, and you don't need an account.");
-  await expect(intro.getByRole('link', { name: 'Digital Credentials Commons' })).toHaveAttribute('href', 'https://dccommons.org');
+  // The DCC link opens in a new tab, so the credential being checked stays open, and says so to screen readers.
+  const dcc = intro.getByRole('link', { name: 'Digital Credentials Commons (opens in new tab)', exact: true });
+  await expect(dcc).toHaveAttribute('href', 'https://dccommons.org');
+  await expect(dcc).toHaveAttribute('target', '_blank');
   await expect(intro.getByRole('link', { name: 'FAQ' })).toHaveAttribute('href', '/faq');
 
   await expect(page.getByRole('heading', { level: 2, name: 'Check a credential' })).toBeVisible();
