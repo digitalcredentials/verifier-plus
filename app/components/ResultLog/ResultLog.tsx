@@ -22,7 +22,7 @@ export enum LogMessages {
   UnknownError = 'There was an unknown error verifing this credential.',
   WellFormed = 'is in a supported credential format',
   MalFormed = 'is not a recognized credential type',
-  ValidSignature = 'has a valid signature',
+  ValidSignature = "has a valid signature, so it hasn't been changed since it was signed",
   InvalidSignature = 'has an invalid signature',
   KnownIssuer = 'has been issued by a known issuer',
   UnknownIssuer = "isn't in a known issuer registry",

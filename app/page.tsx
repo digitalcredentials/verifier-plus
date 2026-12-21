@@ -492,7 +492,7 @@ export default function Home() {
   };
 
   return (
-    <main className={`${styles.container} ${styles.home}`}>
+    <main className={styles.container}>
       <TopBar setCredential={setCredential} />
       <div className={styles.contentContainer}>
         <div className={styles.intro}>
