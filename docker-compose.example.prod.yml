@@ -8,11 +8,12 @@ services:
       - HEALTH_CHECK_SMTP_HOST=add your email host, like smtp.sendgrid.net
       - HEALTH_CHECK_SMTP_USER=
       - HEALTH_CHECK_SMTP_PASS=
-      - HEALTH_CHECK_EMAIL_FROM=Digital Credentials Consortium Demo Issuer <DCC-support@mit.edu>
-      - HEALTH_CHECK_EMAIL_RECIPIENT=the email addresss of whoever should receive unhealthy notications
-      - HEALTH_CHECK_EMAIL_SUBJECT="DCC Dashboard Issuer Coordinator Microservice Healthcheck"
+      # Replace with the address your health check mail comes from.
+      - HEALTH_CHECK_EMAIL_FROM=VerifierPlus health check <alerts@example.org>
+      - HEALTH_CHECK_EMAIL_RECIPIENT=the email address of whoever should receive unhealthy notifications
+      - HEALTH_CHECK_EMAIL_SUBJECT=VerifierPlus health check
       - HEALTH_CHECK_WEB_HOOK=a webhook like those of Slack
-      - HEALTH_CHECK_SERVICE_URL=http://testing.dcconsortium.org/api/healthz - the healthz endpoint
+      - HEALTH_CHECK_SERVICE_URL=http://verifier.example.org/api/healthz - the healthz endpoint
       - HEALTH_CHECK_SERVICE_NAME=VERIFIER-PLUS
       # Required since 3.0.0: where shared credentials are kept, and whether
       # the landing page can request credentials from the Learner Credential Wallet.
@@ -25,9 +26,9 @@ services:
       - DB_USER=your mongo user
       - DB_PASS=and mongo password
       - DB_HOST=and mongo host
-      - VIRTUAL_HOST=testing.dcconsortium.org - replace with your server host
+      - VIRTUAL_HOST=verifier.example.org - replace with your server host
       - VIRTUAL_PORT=3000 - and port
-      - LETSENCRYPT_HOST=testing.dcconsortium.org - usually the same as VIRTUAL_HOST
+      - LETSENCRYPT_HOST=verifier.example.org - usually the same as VIRTUAL_HOST
     healthcheck:
       test: ["CMD", "node", "healthcheck.mjs"]
       interval: 30m
@@ -63,7 +64,7 @@ services:
     container_name: nginx-proxy-acme
     image: nginxproxy/acme-companion
     environment:
-      - DEFAULT_EMAIL=chartraj@mit.edu - replace with the admin/maintainer
+      - DEFAULT_EMAIL=admin@example.org - replace with the admin/maintainer
       - NGINX_PROXY_CONTAINER=nginx-proxy
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock:ro

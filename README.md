@@ -7,10 +7,10 @@ verifier-plus is a [Next.js](https://nextjs.org/) application providing two rela
 * ***Online Credential Storage*** - server storage for Verifiable Credentials, to enable sharing a public link for a credential.
 
 > [!NOTE]
-> verifier-plus upports versions 1 and 2 of [Verifiable Credentials](https://www.w3.org/TR/vc-data-model-2.0/), including version 3 of [Open Badges](https://www.imsglobal.org/spec/ob/v3p0), but NOT version 2 of Open Badges.
+> verifier-plus supports versions 1 and 2 of [Verifiable Credentials](https://www.w3.org/TR/vc-data-model-2.0/), including version 3 of [Open Badges](https://www.imsglobal.org/spec/ob/v3p0), but NOT version 2 of Open Badges.
 
 >[!TIP]
->The [Digital Credentials Consortium](http://dcconsortium.org) runs an instance of this application at [verifierplus.org](https://verifierplus.org), but anyone is free to run their own instance elsewhere.
+>[Digital Credentials Commons](https://dccommons.org) runs an instance of this application at [verifierplus.org](https://verifierplus.org), but anyone is free to run their own instance elsewhere.
 
 Let's talk a bit about the two services: credential verification and credential storage.
 
@@ -256,7 +256,7 @@ $ docker run -p 3000:3000 -e CREDENTIAL_STORE=mongodb -e DB_URI=mongodb://your-m
 
  `npm run build:lambda` builds the app for AWS Lambda into `dist/lambda/`: the Next.js standalone server, its static files, and `run.sh`, which the [Lambda Web Adapter](https://github.com/awslabs/aws-lambda-web-adapter) starts. Build on Linux x86_64 for a deployable artifact, because the build includes native modules for the platform it ran on.
 
- On Lambda, use `CREDENTIAL_STORE=dynamodb` with `CREDENTIAL_TABLE`, `EXCHANGES=off`, and `BUILD_REPO` and `BUILD_SHA` naming the build; without `BUILD_SHA`, `/health/ready` answers 503. The table's key is the string attribute `id`, and its TTL attribute is `expiresAt`. The Digital Credentials Consortium's deployment lives in its platform repository, not here.
+ On Lambda, use `CREDENTIAL_STORE=dynamodb` with `CREDENTIAL_TABLE`, `EXCHANGES=off`, and `BUILD_REPO` and `BUILD_SHA` naming the build; without `BUILD_SHA`, `/health/ready` answers 503. The table's key is the string attribute `id`, and its TTL attribute is `expiresAt`. Digital Credentials Commons keeps its own deployment in its platform repository, not here.
 
  To try the build locally:
 
