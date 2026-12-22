@@ -83,8 +83,9 @@ test('a stored credential should display', async ({ request, page }) => {
   expect(secondGetReply.ok()).not.toBeTruthy();
   expect(secondGetReply.status()).toBe(404)
 
-  //8. and similarly, should not be displayable:
-  await page.goto(viewURL)
+  //8. and similarly, should not be displayable, and should answer 404:
+  const viewReply = await page.goto(viewURL)
+  expect(viewReply?.status()).toBe(404)
   await expect(page.getByText(generalErrorMessages.NOT_FOUND)).toBeVisible();
 });
 
@@ -99,9 +100,16 @@ for (const [shape, fields] of [
     expect(postReply.ok()).toBeTruthy();
     const { url } = await postReply.json();
 
-    await page.goto(url.view);
+    const viewReply = await page.goto(url.view);
+    expect(viewReply?.status()).toBe(404);
     await expect(page.getByText(generalErrorMessages.NOT_FOUND)).toBeVisible();
 
     expect((await request.delete(url.unshare)).ok()).toBeTruthy();
   });
 }
+
+test('an unknown share answers 404 with the credential not found message', async ({ page }) => {
+  const viewReply = await page.goto('/credentials/00000000-0000-0000-0000-000000000000');
+  expect(viewReply?.status()).toBe(404);
+  await expect(page.getByText(generalErrorMessages.NOT_FOUND)).toBeVisible();
+});
