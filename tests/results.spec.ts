@@ -50,3 +50,49 @@ test('the results link to the FAQ answer about results, in a new tab, and stay o
   await expect(faq.getByRole('heading', { name: 'What do the results mean?' })).toBeInViewport();
   await expect(page.getByTestId(TestId.ResultLog)).toBeVisible();
 });
+
+for (const [label, response] of [
+  ['a 504 timeout', { status: 504, json: { error: 'Verification timed out after 20 seconds' } }],
+  ['a 500 server error', { status: 500, json: { error: 'Internal server error' } }],
+  ['an empty results list', { status: 200, json: { result: { results: [] } } }],
+] as const) {
+  test(`shows the unknown error message and lets the visitor retry after ${label}`, async ({ context, page }) => {
+    let calls = 0;
+    await context.route('**/api/verify', route => {
+      calls += 1;
+      if (calls === 1) {
+        return route.fulfill(response);
+      }
+      return route.fulfill({
+        json: {
+          result: {
+            verified: true,
+            results: [{
+              verified: true,
+              credential: route.request().postDataJSON(),
+              log: [
+                { id: 'valid_signature', valid: true },
+                { id: 'expiration', valid: true },
+                { id: 'registered_issuer', valid: true },
+              ],
+            }],
+          },
+        },
+      });
+    });
+
+    await page.goto('/');
+    await page.getByTestId('vc-text-area').fill(getMinimalVCv2AsString());
+    await page.getByRole('button', { name: 'Verify' }).click();
+
+    await expect(page.getByTestId(TestId.UnknownErrorMsg)).toBeVisible();
+    await expect(page.getByText('Application error')).toHaveCount(0);
+
+    const retryButton = page.getByRole('button', { name: /Run verification$/ });
+    await expect(retryButton).toBeVisible();
+    await retryButton.click();
+
+    await expect(page.getByTestId(TestId.ResultLog)).toBeVisible();
+    expect(calls).toBe(2);
+  });
+}
