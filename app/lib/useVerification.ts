@@ -24,14 +24,24 @@ export const useVerification = (credential?: VerifiableCredential) => {
     timeout.current = window.setTimeout(() => {
       setTimerExpired(true);
     }, 1000);
-    const res = await fetch('/api/verify', {
-      method: 'POST',
-      body: JSON.stringify(credential)
-    });
+    try {
+      const res = await fetch('/api/verify', {
+        method: 'POST',
+        body: JSON.stringify(credential)
+      });
 
-    const { result } = await res.json();
-    setVerificationResult(result);
-    setLoading(false);
+      if (!res.ok) {
+        setVerificationResult(null);
+        return;
+      }
+
+      const data = await res.json();
+      setVerificationResult(data?.result ?? null);
+    } catch {
+      setVerificationResult(null);
+    } finally {
+      setLoading(false);
+    }
   }, [credential]);
 
   useEffect(() => {

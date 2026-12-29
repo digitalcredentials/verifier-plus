@@ -95,12 +95,12 @@ export const ResultLog = ({ verificationResult }: ResultLogProps) => {
   let hasUnknownError = false;
   let hasSigningError = false;
   let error: CredentialError;
-  let hasResult = verificationResult.results[0];
+  const firstResult = verificationResult?.results?.[0];
 
 
-  if (hasResult) {
+  if (firstResult) {
     let log = []
-    const result = verificationResult.results[0];
+    const result = firstResult;
     const hasResultLog = !!result.log;
     const hasErrorLog = !!result.error?.log
     hasKnownError = !!result.error
@@ -126,11 +126,10 @@ export const ResultLog = ({ verificationResult }: ResultLogProps) => {
   }
 
   const renderResult = () => {
-    const result = verificationResult.results[0];
+    const result = verificationResult?.results?.[0];
     const isMalformedError =
       result?.error?.message ===
       'Credential could not be checked for verification and may be malformed.';
-    const { credential } = result;
     if (shouldShowKnownError) {
       return (
         <div>
@@ -163,8 +162,17 @@ export const ResultLog = ({ verificationResult }: ResultLogProps) => {
         )}
       </div>)
 
+    } else if (!result) {
+      return (<div>
+        <p data-testid={TestId.UnknownErrorMsg} className={styles.error}>{LogMessages.UnknownError} <span className={styles.moreInfoLink} onClick={() => setMoreInfo(!moreInfo)}>More Info</span></p>
+        {moreInfo && (
+          <div className={styles.errorContainer}>
+            <p>"Please try again, or let us know."</p>
+          </div>
+        )}
+      </div>)
     } else {
-
+      const { credential } = result;
       const hasCredentialStatus = credential.credentialStatus !== undefined;
       //const hasRevocationStatus = hasStatusPurpose(credential, StatusPurpose.Revocation);
       const hasSuspensionStatus = hasStatusPurpose(credential, StatusPurpose.Suspension);
@@ -204,7 +212,7 @@ export const ResultLog = ({ verificationResult }: ResultLogProps) => {
             <ResultItem
               verified={logMap[LogId.RevocationStatus] !== undefined ? logMap[LogId.RevocationStatus] : true}
               positiveMessage={LogMessages.NotRevoked}
-              negativeMessage={verificationResult.hasStatusError ? LogMessages.UncheckedRevocation : LogMessages.Revoked}
+              negativeMessage={verificationResult?.hasStatusError ? LogMessages.UncheckedRevocation : LogMessages.Revoked}
               testId={TestId.RevocationLogMsg}
             />
           }
